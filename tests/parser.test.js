@@ -108,6 +108,34 @@ test('वर्मा जी का कितना बाकी है', () => 
 test('आज का हिसाब बताओ', () => assert.equal(parse('आज का हिसाब बताओ', customers).intent, 'daily_summary'));
 test('new Devanagari name', () => assert.equal(parse('सोनू ने 200 का सामान लिया', customers).nameGuess, 'सोनू'));
 
+console.log('English and English-in-Devanagari');
+test('Ramesh took 350 on credit', () => {
+  const p = parse('Ramesh took 350 on credit', customers);
+  assert.equal(p.type, 'credit'); assert.equal(p.amount, 350); assert.deepEqual(names(p), ['Ramesh Sharma']);
+});
+test('Gupta aunty paid 500', () => {
+  const p = parse('Gupta aunty paid 500', customers);
+  assert.equal(p.type, 'payment'); assert.equal(p.amount, 500); assert.deepEqual(names(p), ['Gupta Aunty']);
+});
+test('Ali bhai gave 400', () => assert.equal(parse('Ali bhai gave 400', customers).type, 'payment'));
+test('three hundred fifty', () => assert.equal(amt('three hundred fifty rupees'), 350));
+test('How much does Pintu owe?', () => {
+  const p = parse('How much does Pintu owe?', customers);
+  assert.equal(p.intent, 'balance_query'); assert.deepEqual(names(p), ['Pintu']);
+});
+test("Today's summary", () => assert.equal(parse("Today's summary", customers).intent, 'daily_summary'));
+test('Send reminders to everyone', () => assert.equal(parse('Send reminders to everyone', customers).intent, 'reminder'));
+test('Undo the last entry', () => assert.equal(parse('Undo the last entry', customers).intent, 'undo'));
+test('पिंटू 200 क्रेडिट', () => { const p = parse('पिंटू 200 क्रेडिट', customers); assert.equal(p.type, 'credit'); assert.equal(p.amount, 200); });
+test('गुप्ता आंटी पेमेंट 300', () => assert.equal(parse('गुप्ता आंटी पेमेंट 300', customers).type, 'payment'));
+test('अली भाई का बैलेंस', () => assert.equal(parse('अली भाई का बैलेंस', customers).intent, 'balance_query'));
+
+console.log('Robustness');
+test('empty input', () => assert.equal(parse('', customers).intent, 'unknown'));
+test('emoji and symbols do not crash', () => assert.equal(parse('🙂 ??? ###', customers).intent, 'unknown'));
+test('very long input does not crash', () => assert.ok(parse('Pintu ne 200 '.repeat(200), customers)));
+test('no customers list', () => assert.equal(parse('Pintu ne 200 ka saaman liya', []).nameGuess, 'Pintu'));
+
 console.log('Yes / No');
 test('haan ji', () => assert.ok(isYes(tokenize('haan ji'))));
 test('हाँ सही है', () => assert.ok(isYes(tokenize('हाँ सही है'))));

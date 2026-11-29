@@ -1,5 +1,7 @@
 # 📒 Bolke Khata (बोलके खाता)
 
+[![CI](https://github.com/somanth232313/bolke-khata/actions/workflows/ci.yml/badge.svg)](https://github.com/somanth232313/bolke-khata/actions/workflows/ci.yml)
+
 **A voice-first udhaar (credit) ledger for Indian kirana shopkeepers.**
 *Bolo, aur hisaab ho gaya.* Just speak. Your ledger is done.
 
@@ -36,6 +38,20 @@ The shopkeeper simply **speaks** in Hindi, Hinglish or Roman Hindi:
 - **Mixed scripts:** Devanagari (what Chrome's hi-IN recogniser returns), Roman Hindi, or both mixed.
 - Every entry keeps the **original sentence**. Tap any entry to edit or delete it.
 - **WhatsApp receipt** after each entry, which ends "maine itna nahi liya" disputes.
+
+## Try it in 60 seconds (no Hindi needed)
+1. Open the **[live demo](https://somanth232313.github.io/bolke-khata/)** in Chrome.
+2. Tap **▶ Watch 60-second demo**. It plays a full shop conversation with spoken replies.
+3. Then tap 🎙 and speak. Use **EN** at the top right to switch to English: *"Ramesh took 350 on credit"*, *"How much does Pintu owe?"*
+
+### Hands-free mode 🤚
+Turn on **Hands-free**. After every reply it starts listening again on its own, so the shopkeeper never touches the phone during a sale. Tap the mic to stop.
+
+### Also
+- **English and Hindi:** the UI, spoken replies and speech recognition all switch with one tap. English words heard by the Hindi recogniser (क्रेडिट, पेमेंट, बैलेंस) are understood too.
+- **No Hindi voice on the device?** Spoken replies fall back to English, so they're never silent.
+- **Installable and offline:** a PWA you can add to the home screen. The ledger opens without internet.
+- **Export (⚙️):** download the full credit history as CSV, the first step toward a loan-ready record.
 
 ## Works with Wispr Flow
 The text box at the bottom accepts dictation. Focus it and dictate with **Wispr Flow** (or just type). Commands go through the same voice pipeline. The 🎙 button uses the browser's built-in speech recognition (`hi-IN`).
@@ -75,7 +91,7 @@ No LLM, so there's **no secret key**, the same sentence always gives the same re
 
 ## Tests
 ```bash
-npm test     # 43 parser tests: Hinglish, Devanagari, Hindi numbers, intents, yes/no
+npm test     # 58 parser tests: Hinglish, Devanagari, English, Hindi numbers, intents, yes/no, junk input
 ```
 
 ## Project structure
@@ -85,6 +101,7 @@ public/styles.css      Mobile-first, high-contrast styles
 public/js/app.js       Voice loop, conversation, ledger, rendering
 public/js/parser.js    Offline Hindi/Hinglish parser
 public/js/sample.js    Demo customers
+public/sw.js           Offline support (network-first)
 server.js              Zero-dependency static server
 Dockerfile, docker-compose.yml
 tests/parser.test.js

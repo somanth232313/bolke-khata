@@ -1,0 +1,12 @@
+{
+  "name": "Bolke Khata — voice udhaar ledger",
+  "short_name": "Bolke Khata",
+  "description": "Voice-first credit ledger for Indian shopkeepers. Speak in Hindi or Hinglish.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#0b6e4f",
+  "lang": "hi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

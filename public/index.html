@@ -6,8 +6,10 @@
   <meta name="theme-color" content="#0b6e4f">
   <meta name="description" content="Bolke Khata — a voice-first udhaar (credit) ledger for Indian shopkeepers. Just speak in Hindi or Hinglish.">
   <title>Bolke Khata · बोलके खाता</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📒</text></svg>">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
   <header class="top">
@@ -31,7 +33,7 @@
     </form>
     <div class="dockrow">
       <button class="tab" data-nav="home">🏠<span>आज / Today</span></button>
-      <button id="mic" class="mic" aria-label="Tap the mic and speak">🎙</button>
+      <div class="micwrap"><button id="mic" class="mic" aria-label="Tap the mic and speak">🎙</button><span id="micLang" class="miclang"></span></div>
       <button class="tab" data-nav="customers">👥<span>ग्राहक / Customers</span></button>
     </div>
   </footer>

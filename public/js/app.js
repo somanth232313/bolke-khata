@@ -12,7 +12,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (s && s.customers) return s;
   } catch { /* ignore */ }
-  return { shop: { name: 'Ramesh General Store', upi: 'yourshop@upi' }, lang: 'hi', muted: false, ...sampleData() };
+  return { shop: { name: 'Ramesh General Store', upi: 'yourshop@upi' }, lang: 'hi', muted: false, handsFree: false, ...sampleData() };
 }
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -66,6 +66,9 @@ const UI = {
     shopName: 'दुकान का नाम', upi: 'UPI ID', phone: 'WhatsApp नंबर', saveBtn: 'सेव करें', reset: 'डेमो डेटा फिर से लोड करें', close: 'बंद करें',
     edit: 'एंट्री बदलें', del: 'एंट्री हटाएँ', amount: 'रकम', back: '← वापस', heard: 'सुना गया', noSR: 'इस ब्राउज़र में आवाज़ पहचान नहीं है। Chrome इस्तेमाल करें या नीचे टाइप करें।',
     send: 'भेजें', advance: 'एडवांस', settled: 'हिसाब बराबर', reminders: 'रिमाइंडर', sendWA: 'WhatsApp पर भेजें',
+    handsFree: 'हैंड्स-फ्री', handsFreeHint: 'हर जवाब के बाद अपने आप सुनता है', demo: '▶ 60 सेकंड का डेमो देखें', stopDemo: '■ डेमो रोकें',
+    export: 'हिसाब CSV डाउनलोड करें', micLang: 'हिंदी / Hinglish', noSRBanner: 'माइक के लिए Chrome या Edge खोलें। तब तक टाइप करें या डेमो देखें।',
+    demoNote: 'डेमो सैंपल डेटा से शुरू होता है।',
   },
   en: {
     title: 'Bolke Khata', tagline: 'Just speak. Your ledger is done.', given: 'Credit given today', got: 'Received today', due: 'Total due',
@@ -75,6 +78,9 @@ const UI = {
     shopName: 'Shop name', upi: 'UPI ID', phone: 'WhatsApp number', saveBtn: 'Save', reset: 'Reload demo data', close: 'Close',
     edit: 'Edit entry', del: 'Delete entry', amount: 'Amount', back: '← Back', heard: 'Heard', noSR: 'Voice recognition is not available in this browser. Use Chrome, or type below.',
     send: 'Send', advance: 'advance', settled: 'Settled', reminders: 'Reminders', sendWA: 'Send on WhatsApp',
+    handsFree: 'Hands-free', handsFreeHint: 'Keeps listening after every reply', demo: '▶ Watch 60-second demo', stopDemo: '■ Stop demo',
+    export: 'Download ledger (CSV)', micLang: 'English (India)', noSRBanner: 'For the mic, open in Chrome or Edge. Meanwhile, type or watch the demo.',
+    demoNote: 'The demo starts from sample data.',
   },
 };
 const t = k => UI[L()][k];
@@ -123,17 +129,24 @@ const MSG = {
 
 /* ======================= Speech output ======================= */
 let voices = [];
+let speaking = false;
 const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
-function speak(text, done) {
-  const finish = (() => { let called = false; return () => { if (!called) { called = true; done && done(); } }; })();
+function speak(msg, done) {
+  const finish = (() => { let called = false; return () => { if (!called) { called = true; speaking = false; done && done(); } }; })();
   if (state.muted || !window.speechSynthesis) { setTimeout(finish, 200); return; }
   speechSynthesis.cancel();
+  // Use a Hindi voice when the device has one; otherwise read the English line so it is never silent or garbled.
+  const want = L() === 'hi' ? 'hi' : 'en';
+  let v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(want));
+  let lang = want;
+  if (!v && want === 'hi' && voices.length) { lang = 'en'; v = voices.find(v => /en[-_]IN/i.test(v.lang)) || voices.find(v => v.lang.startsWith('en')); }
+  const text = msg[lang] || msg.en;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = L() === 'hi' ? 'hi-IN' : 'en-IN';
-  const v = voices.find(v => v.lang === u.lang) || voices.find(v => v.lang.startsWith(L()));
+  u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
   if (v) u.voice = v;
+  speaking = true;
   u.onend = finish; u.onerror = finish;
   setTimeout(finish, Math.max(3000, text.length * 110)); // safety net if onend never fires
   speechSynthesis.speak(u);
@@ -146,16 +159,26 @@ let lastInputVoice = false;
 let assistant = { text: '', heard: '', kind: '' };
 let lastSaved = null;
 
+let replyDone = Promise.resolve();
 function reply(msg, { ask = false, kind = '' } = {}) {
   const text = msg[L()];
   assistant = { ...assistant, text, kind };
   render();
-  speak(text, () => { if (ask && lastInputVoice && convo.mode !== 'idle') startListening(); });
+  let resolve; replyDone = new Promise(r => { resolve = r; });
+  speak(msg, () => {
+    resolve();
+    if (demo.running || !lastInputVoice) return;
+    if ((ask && convo.mode !== 'idle') || state.handsFree) startListening();
+  });
 }
 function reset() { convo = { mode: 'idle', draft: null, tries: 0 }; }
 function setMode(mode, draft = convo.draft) { convo = { mode, draft, tries: mode === convo.mode ? convo.tries : 0 }; }
 
 function handleInput(alternatives, viaVoice) {
+  try { handleInputUnsafe(alternatives, viaVoice); }
+  catch (err) { console.error(err); reset(); reply(MSG.notUnderstood(), { kind: 'warn' }); }
+}
+function handleInputUnsafe(alternatives, viaVoice) {
   lastInputVoice = viaVoice;
   const texts = alternatives.map(a => a.transcript.trim()).filter(Boolean);
   if (!texts.length) return reply(MSG.noSpeech());
@@ -327,7 +350,7 @@ function reminderText(c) {
 
 /* ======================= Speech input ======================= */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, interim = '', noisy = false;
+let rec = null, listening = false, interim = '', noisy = false, stopRequested = false, silentRounds = 0;
 let meter = { stream: null, ctx: null, analyser: null, raf: 0, loudFrames: 0, frames: 0 };
 const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
 
@@ -358,7 +381,9 @@ async function startMeter() {
 
 function startListening() {
   if (!SR) { assistant = { ...assistant, text: t('noSR'), kind: 'warn' }; render(); document.getElementById('textIn')?.focus(); return; }
-  if (listening) { rec && rec.stop(); return; }
+  if (demo.running) stopDemo();
+  if (listening) { stopRequested = true; rec && rec.stop(); return; }
+  stopRequested = false;
   window.speechSynthesis && speechSynthesis.cancel();
   rec = new SR();
   rec.lang = L() === 'en' ? 'en-IN' : 'hi-IN';
@@ -377,9 +402,10 @@ function startListening() {
     listening = false; cancelAnimationFrame(meter.raf);
     noisy = meter.frames > 20 && meter.loudFrames / meter.frames > 0.6;
     interim = '';
-    if (finalAlts) handleInput(finalAlts, true);
+    if (finalAlts) { silentRounds = 0; handleInput(finalAlts, true); }
     else if (error === 'not-allowed' || error === 'service-not-allowed') reply({ hi: 'माइक की अनुमति दीजिए।', en: 'Please allow microphone access.' }, { kind: 'warn' });
     else if (error === 'network') reply({ hi: 'आवाज़ पहचान के लिए इंटरनेट चाहिए। नीचे टाइप करें।', en: 'Speech recognition needs internet. Please type below.' }, { kind: 'warn' });
+    else if (state.handsFree && !stopRequested && ++silentRounds < 4) { render(); setTimeout(startListening, 300); return; }
     else reply(noisy ? MSG.tooNoisy() : MSG.noSpeech(), { kind: 'warn' });
     render();
   };
@@ -452,8 +478,13 @@ function homeView() {
       <div class="stat"><span>${t('got')}</span><b class="payment">₹${rs(got)}</b></div>
       <div class="stat"><span>${t('due')}</span><b>₹${rs(totalDue())}</b></div>
     </section>
+    ${!SR ? `<p class="banner">⚠️ ${t('noSRBanner')}</p>` : ''}
+    <section class="controls">
+      <button class="pill ${demo.running ? 'on' : ''}" data-act="demo">${demo.running ? t('stopDemo') : t('demo')}</button>
+      <button class="pill ${state.handsFree ? 'on' : ''}" data-act="handsfree" title="${t('handsFreeHint')}">🤚 ${t('handsFree')}: ${state.handsFree ? 'ON' : 'OFF'}</button>
+    </section>
     <section class="assistant ${assistant.kind}" aria-live="polite">
-      ${listening ? `<p class="listening">🎙 ${t('listening')}</p><div class="meter"><div id="level"></div></div>${interim ? `<p class="heard">“${esc(interim)}”</p>` : ''}`
+      ${demo.running && interim ? `<p class="listening">🎙 “${esc(interim)}”</p>` : listening ? `<p class="listening">🎙 ${t('listening')}</p><div class="meter"><div id="level"></div></div>${interim ? `<p class="heard">“${esc(interim)}”</p>` : ''}`
         : `${assistant.heard ? `<p class="heard"><small>${t('youSaid')}:</small> “${esc(assistant.heard)}”</p>` : ''}
            <p class="say">${esc(assistant.text || t('tapMic'))}</p>`}
     </section>
@@ -491,6 +522,7 @@ function modalView() {
       <label>${t('shopName')}<input id="s-name" value="${esc(state.shop.name)}"></label>
       <label>${t('upi')}<input id="s-upi" value="${esc(state.shop.upi)}"></label>
       <div class="btns"><button class="btn yes" data-act="save-settings">${t('saveBtn')}</button></div>
+      <button class="btn ghost" data-act="export">⬇ ${t('export')}</button>
       <button class="btn ghost" data-act="reset-demo">${t('reset')}</button>`;
   } else if (modal.kind === 'reminders') {
     body = `<h2>${t('reminders')}</h2><ul class="list">${modal.list.map(c => `<li class="entry"><div><b>${esc(nm(c))}</b>
@@ -522,6 +554,7 @@ function render() {
   const mic = document.getElementById('mic');
   mic.classList.toggle('on', listening);
   mic.setAttribute('aria-label', listening ? t('listening') : t('tapMic'));
+  document.getElementById('micLang').textContent = listening ? t('listening') : t('micLang');
   document.getElementById('textIn').placeholder = t('typeHere');
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === view.name || (view.name === 'customer' && b.dataset.nav === 'customers')));
 }
@@ -537,6 +570,51 @@ function openReminders(p) {
   reply(MSG.reminders(list.length, days));
 }
 
+/* ======================= Guided demo ======================= */
+const DEMO = {
+  hi: ['शर्मा जी ने 350 का सामान लिया उधार में', 'रमेश', 'हाँ', 'गुप्ता आंटी ने 500 वापस दिए', 'हाँ', 'मीना दीदी ने उधार लिया', 'साढ़े तीन सौ', 'हाँ',
+    'पिंटू ने 35000 का सामान लिया', 'नहीं, 350', 'हाँ', 'मोहन जी ने 200 का सामान लिया', 'हाँ', 'हाँ', 'शर्मा जी का कितना बाकी है', 'पहला',
+    'आज का हिसाब बताओ', 'जिनका 15 दिन से ज़्यादा बाकी है, सबको रिमाइंडर भेजो'],
+  en: ['Sharma ji ne 350 ka saaman liya udhaar mein', 'Ramesh', 'haan', 'Gupta aunty ne 500 wapas diye', 'haan', 'Meena didi ne udhaar liya', 'saade teen sau', 'haan',
+    'Pintu ne 35000 ka saaman liya', 'nahi, 350', 'haan', 'Mohan ji ne 200 ka saaman liya', 'haan', 'haan', 'Sharma ji ka kitna baaki hai', 'pehla',
+    'Aaj ka hisaab batao', 'Jinka 15 din se zyada baaki hai, sabko reminder bhejo'],
+};
+const demo = { running: false, token: 0 };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function stopDemo() { demo.running = false; demo.token++; window.speechSynthesis?.cancel(); interim = ''; render(); }
+async function runDemo() {
+  if (listening) { stopRequested = true; rec?.stop(); }
+  const my = ++demo.token;
+  demo.running = true;
+  Object.assign(state, sampleData()); save(); reset(); lastSaved = null; modal = null; view = { name: 'home' };
+  assistant = { text: t('demoNote'), heard: '', kind: '' }; render();
+  await wait(1200);
+  for (const line of DEMO[L()]) {
+    if (demo.token !== my) return;
+    for (let i = 1; i <= line.length; i += 2) { interim = line.slice(0, i); render(); await wait(28); if (demo.token !== my) return; }
+    interim = ''; modal = null;
+    handleInput([{ transcript: line, confidence: 1 }], false);
+    await Promise.race([replyDone, wait(9000)]);
+    await wait(state.muted ? 1600 : 700);
+  }
+  if (demo.token === my) { await wait(2500); demo.running = false; modal = null; render(); }
+}
+
+/* ======================= Export ======================= */
+function exportCSV() {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['Date', 'Customer', 'Type', 'Amount (INR)', 'Balance after', 'Spoken sentence']];
+  const running = {};
+  for (const e of [...state.entries].sort((a, b) => a.ts - b.ts)) {
+    const c = customer(e.customerId); if (!c) continue;
+    running[c.id] = (running[c.id] || 0) + (e.type === 'credit' ? e.amount : -e.amount);
+    rows.push([new Date(e.ts).toISOString().slice(0, 16).replace('T', ' '), c.name, e.type, e.amount, running[c.id], e.transcript === '(demo data)' ? '' : e.transcript]);
+  }
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `bolke-khata-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 /* ======================= Events ======================= */
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act],[data-say],[data-pick],[data-type],[data-nav],[data-open],[data-edit],[data-etype]');
@@ -550,6 +628,9 @@ document.addEventListener('click', ev => {
   if (d.edit) { modal = { kind: 'edit', id: d.edit }; return render(); }
   if (d.etype) { const e = state.entries.find(x => x.id === modal.id); e.type = d.etype; save(); return render(); }
   switch (d.act) {
+    case 'demo': return demo.running ? stopDemo() : runDemo();
+    case 'handsfree': state.handsFree = !state.handsFree; save(); return render();
+    case 'export': return exportCSV();
     case 'yes': return handleInput([{ transcript: 'haan', confidence: 1 }], false);
     case 'no': return handleInput([{ transcript: 'nahi', confidence: 1 }], false);
     case 'close-modal': if (ev.target === el) { modal = null; render(); } return;
@@ -595,3 +676,4 @@ document.addEventListener('keydown', ev => {
 });
 
 render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

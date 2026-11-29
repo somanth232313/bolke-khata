@@ -154,18 +154,18 @@ export function findNumbers(tokens) {
 }
 
 /* ---------------- Keyword sets ---------------- */
-const CREDIT_STRONG = keySet('udhaar', 'udhar', 'udhari', 'udhaari', 'udhaaar', 'credit', 'उधार', 'उधारी', 'likho', 'likh', 'likhdo', 'लिखो', 'लिख', 'khate', 'khata', 'खाते', 'खाता');
-const CREDIT_WEAK = keySet('liya', 'liye', 'lia', 'li', 'le', 'lekar', 'saman', 'saaman', 'samaan', 'सामान', 'लिया', 'लिए', 'लिये', 'ली', 'ले', 'took', 'bought', 'kharida', 'खरीदा');
+const CREDIT_STRONG = keySet('udhaar', 'udhar', 'udhari', 'udhaari', 'udhaaar', 'credit', 'उधार', 'उधारी', 'likho', 'likh', 'likhdo', 'लिखो', 'लिख', 'khate', 'khata', 'खाते', 'खाता', 'क्रेडिट', 'udhaari', 'borrowed', 'owes');
+const CREDIT_WEAK = keySet('liya', 'liye', 'lia', 'li', 'le', 'lekar', 'saman', 'saaman', 'samaan', 'सामान', 'लिया', 'लिए', 'लिये', 'ली', 'ले', 'took', 'bought', 'kharida', 'खरीदा', 'purchased', 'टुक', 'बॉट');
 const PAY_STRONG = keySet('wapas', 'vapas', 'vaapas', 'वापस', 'jama', 'जमा', 'payment', 'paid', 'pay', 'chukaya', 'chukaye', 'chuka', 'चुकाया', 'चुकाए', 'चुका',
-  'mila', 'mile', 'mil', 'मिला', 'मिले', 'मिल', 'lautaye', 'lautaya', 'लौटाए', 'लौटाया', 'bhugtan', 'भुगतान', 'received', 'returned');
+  'mila', 'mile', 'mil', 'मिला', 'मिले', 'मिल', 'lautaye', 'lautaya', 'लौटाए', 'लौटाया', 'bhugtan', 'भुगतान', 'received', 'returned', 'पेमेंट', 'पेड', 'रिसीव', 'repaid', 'settled');
 const PAY_WEAK = keySet('diye', 'diya', 'die', 'dia', 'de', 'दिए', 'दिया', 'दिये', 'दे', 'gave', 'given');
 const BALANCE = keySet('kitna', 'kitne', 'kitana', 'kitni', 'कितना', 'कितने', 'कितनी', 'baki', 'baaki', 'baqi', 'बाकी', 'बाक़ी', 'balance', 'bakaya', 'बकाया',
-  'hisab', 'hisaab', 'हिसाब', 'outstanding', 'owe', 'owes', 'due');
+  'hisab', 'hisaab', 'हिसाब', 'outstanding', 'owe', 'due', 'बैलेंस', 'pending');
 const TODAY = keySet('aaj', 'आज', 'today');
-const SUMMARY = keySet('hisab', 'hisaab', 'हिसाब', 'total', 'टोटल', 'summary', 'bikri', 'बिक्री', 'kitna', 'कितना', 'report', 'kul', 'कुल', 'batao', 'बताओ');
-const REMIND = keySet('reminder', 'reminders', 'remind', 'रिमाइंडर', 'yaad', 'yad', 'याद', 'message', 'msg', 'मैसेज', 'tagada', 'तगादा', 'whatsapp', 'व्हाट्सएप');
+const SUMMARY = keySet('hisab', 'hisaab', 'हिसाब', 'total', 'टोटल', 'summary', 'bikri', 'बिक्री', 'kitna', 'कितना', 'report', 'kul', 'कुल', 'batao', 'बताओ', 'समरी', 'रिपोर्ट', 'collection');
+const REMIND = keySet('reminder', 'reminders', 'remind', 'रिमाइंडर', 'yaad', 'yad', 'याद', 'message', 'msg', 'मैसेज', 'tagada', 'तगादा', 'whatsapp', 'व्हाट्सएप', 'रिमाइंड', 'मैसेज', 'remind');
 const ALL = keySet('sab', 'sabko', 'sabhi', 'sare', 'saare', 'सब', 'सबको', 'सभी', 'सारे', 'all', 'everyone', 'jinka', 'jinke', 'jinki', 'jin', 'जिनका', 'जिनके', 'जिनकी');
-const UNDO_VERB = keySet('undo', 'hatao', 'hata', 'hatado', 'हटाओ', 'हटा', 'हटादो', 'mitao', 'मिटाओ', 'delete', 'remove', 'kato', 'काटो');
+const UNDO_VERB = keySet('undo', 'hatao', 'hata', 'hatado', 'हटाओ', 'हटा', 'हटादो', 'mitao', 'मिटाओ', 'delete', 'remove', 'kato', 'काटो', 'अनडू', 'डिलीट', 'रिमूव');
 const DAYS = keySet('din', 'dino', 'dinon', 'दिन', 'दिनों', 'days', 'day');
 export const YES = keySet('haan', 'han', 'ha', 'haa', 'hanji', 'हाँ', 'हां', 'हा', 'हांजी', 'sahi', 'sahee', 'सही', 'thik', 'theek', 'ठीक', 'ok', 'okay', 'ओके',
   'yes', 'yeah', 'yup', 'bilkul', 'बिलकुल', 'बिल्कुल', 'correct', 'right', 'save', 'jodo', 'जोड़ो', 'karo', 'pakka', 'पक्का');
@@ -259,12 +259,14 @@ export function guessName(tokens) {
 }
 
 /* ---------------- Main parser ---------------- */
+const EN_GAVE = keySet('gave', 'given');
+
 export function detectType(tokens) {
   const hasNe = tokens.some(t => t.k === 'ne');
   if (has(tokens, PAY_STRONG)) return 'payment';
   if (has(tokens, CREDIT_WEAK)) return 'credit';
   if (has(tokens, CREDIT_STRONG)) return (has(tokens, PAY_WEAK) && hasNe) ? 'payment' : 'credit';
-  if (has(tokens, PAY_WEAK) && hasNe) return 'payment';
+  if (has(tokens, PAY_WEAK) && (hasNe || has(tokens, EN_GAVE))) return 'payment';
   return null;
 }
 
