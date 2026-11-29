@@ -1,0 +1,1 @@
+{"name":"bolke-khata","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node tests/parser.test.js","start":"node server.js"}}
