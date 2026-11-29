@@ -109,3 +109,6 @@ tests/parser.test.js
 
 ## Roadmap
 More languages (Marathi, Tamil, Bengali), an offline on-device speech model, cloud sync and backup, sending WhatsApp reminders automatically through the Business API, and exporting credit history for small-business loans.
+
+## Author
+Built by **Somnath Gautam** ([@somanth232313](https://github.com/somanth232313)) for *India Runs on Voice*, a Scaler × Wispr Flow hackathon.
