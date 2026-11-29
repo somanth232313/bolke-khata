@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bolke Khata — Pitch Deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif; color: #1d1b16; }
+.s { width: 1280px; height: 720px; padding: 64px 80px; position: relative; overflow: hidden; page-break-after: always; background: #fbf8f2; }
+.s:last-child { page-break-after: auto; }
+.k { font-size: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0b6e4f; margin: 0 0 14px; }
+h1 { font-size: 54px; line-height: 1.1; margin: 0 0 24px; }
+h2 { font-size: 42px; line-height: 1.15; margin: 0 0 28px; }
+p, li { font-size: 24px; line-height: 1.45; }
+ul { margin: 0; padding-left: 28px; } li { margin-bottom: 10px; }
+.n { position: absolute; bottom: 28px; right: 80px; font-size: 16px; color: #8a857a; }
+.foot { position: absolute; bottom: 28px; left: 80px; font-size: 16px; color: #8a857a; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.box { background: #fff; border: 1px solid #e7e1d4; border-radius: 18px; padding: 24px 28px; }
+.box h3 { margin: 0 0 10px; font-size: 24px; color: #0b6e4f; }
+.box p, .box li { font-size: 20px; margin: 0 0 6px; }
+.title { background: #0b6e4f; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.title h1 { font-size: 84px; margin-bottom: 8px; } .title .hi { font-size: 44px; opacity: .9; margin: 0 0 30px; }
+.title p { font-size: 28px; margin: 0 0 8px; } .title .k { color: #bfe6d6; } .title .n, .title .foot { color: #bfe6d6; }
+table { border-collapse: collapse; width: 100%; } td { font-size: 21px; padding: 11px 14px; border-bottom: 1px solid #e7e1d4; vertical-align: top; }
+td:first-child { font-style: italic; color: #0b6e4f; width: 50%; }
+.big { font-size: 64px; font-weight: 800; color: #0b6e4f; line-height: 1; }
+.stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 20px; }
+.quote { font-size: 30px; font-style: italic; color: #0b6e4f; border-left: 6px solid #0b6e4f; padding-left: 20px; margin: 20px 0; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.steps .box { padding: 20px; } .steps .box h3 { font-size: 21px; }
+.tag { display: inline-block; background: #e8f4ef; color: #0b6e4f; border-radius: 999px; padding: 4px 14px; font-size: 17px; font-weight: 700; margin-right: 8px; }
+</style></head><body>
+
+<section class="s title">
+  <p class="k">India Runs on Voice · Round 2 · Livelihoods and small business</p>
+  <h1>Bolke Khata</h1>
+  <p class="hi">बोलके खाता — “Bolo, aur hisaab ho gaya.”</p>
+  <p>A voice-first udhaar (credit) ledger for India's kirana shopkeepers.</p>
+  <p>Speak in Hindi or Hinglish. No typing. No notebook.</p>
+  <div class="foot">Somnath Gautam (solo) · github.com/somanth232313/bolke-khata</div>
+</section>
+
+<section class="s">
+  <p class="k">The problem</p>
+  <h2>India's neighbourhood shops run on credit, and that credit lives in a paper notebook.</h2>
+  <ul>
+    <li>Regular customers buy now and pay at month end. The shopkeeper writes it in a <b>notebook</b>.</li>
+    <li>When the shop is busy, entries get <b>skipped</b>, pages get <b>lost</b>, and totals are added up <b>by hand</b>.</li>
+    <li>Arguments like <i>“maine itna nahi liya tha”</i> hurt relationships, and chasing dues feels awkward.</li>
+    <li>Ledger apps exist, but they make the shopkeeper <b>stop, unlock the phone and type</b>. At a busy counter, nobody does that.</li>
+  </ul>
+  <div class="n">2</div>
+</section>
+
+<section class="s">
+  <p class="k">Our users</p>
+  <h2>Who has the problem, where, and how often</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Ramesh, 45, kirana owner in Indore</h3>
+      <p>Speaks Hindi, uses WhatsApp daily, types slowly.</p>
+      <p>Around 60 regular credit customers.</p>
+      <p>Gives credit <b>20 to 40 times a day</b>, with his hands full of goods and cash.</p>
+      <p>Spends month-end evenings adding up the notebook and making reminder calls.</p>
+    </div>
+    <div class="box">
+      <h3>Who else</h3>
+      <p>Owners of kirana, dairy, hardware and medical shops in Indian towns and cities.</p>
+      <p>India has roughly <b>1.2 crore kirana stores</b> (widely cited industry estimate). Most of them give udhaar.</p>
+      <p>Languages: Hindi and Hinglish first. Regional accents from UP, MP, Bihar and Maharashtra.</p>
+      <p>Their customers: families who rely on monthly credit.</p>
+    </div>
+  </div>
+  <div class="n">3</div>
+</section>
+
+<section class="s">
+  <p class="k">The product</p>
+  <h2>Just speak. Bolke Khata listens, confirms aloud, and saves.</h2>
+  <table>
+    <tr><td>“Ramesh Sharma ne 350 ka saaman liya, udhaar mein”</td><td>Speaks “350 udhaar. Sahi hai?” → “haan” → ₹350 credit saved</td></tr>
+    <tr><td>“Gupta aunty ne 500 wapas diye”</td><td>Records a ₹500 payment and updates her balance</td></tr>
+    <tr><td>“Sharma ji ka kitna baaki hai?”</td><td>Answers aloud: “1,850 rupaye baaki hai, 20 din se”</td></tr>
+    <tr><td>“Jinka 15 din se zyada baaki hai, sabko reminder bhejo”</td><td>WhatsApp reminders with a UPI pay link</td></tr>
+    <tr><td>“Aaj ka hisaab batao” · “Pichla wala hatao”</td><td>Speaks today's summary · Undoes the last entry</td></tr>
+  </table>
+  <p style="font-size:20px;margin-top:18px">Every entry can send the customer a <b>WhatsApp receipt</b>, which ends disputes. It also works with <b>Wispr Flow</b> dictation in the text box.</p>
+  <div class="n">4</div>
+</section>
+
+<section class="s">
+  <p class="k">Why voice comes first</p>
+  <h2>Voice isn't a feature added on top. It's the only input that can replace the notebook.</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Hands and eyes are busy:</b> weighing, packing, handling cash, looking at the customer.</li>
+      <li><b>About 3 seconds to speak an entry</b> vs about 30 seconds to unlock, find the customer and type.</li>
+      <li><b>No literacy or keyboard barrier:</b> people speak naturally in their own language.</li>
+    </ul>
+    <ul>
+      <li>The way people really talk: <i>“doodh wale bhaiya”</i>, <i>“saade teen sau”</i>, <i>“Gupta aunty”</i>.</li>
+      <li>Spoken confirmation means he never has to look at the screen.</li>
+      <li>Buttons only appear as a backup.</li>
+    </ul>
+  </div>
+  <div class="n">5</div>
+</section>
+
+<section class="s">
+  <p class="k">How it works, and what happens when things go wrong</p>
+  <h2>Built for noisy shops and mixed languages</h2>
+  <div class="steps">
+    <div class="box"><h3>1 · Hear</h3><p>Chrome speech recognition (hi-IN) returns 3 alternatives. Wispr Flow / text box as a backup.</p></div>
+    <div class="box"><h3>2 · Understand</h3><p>Offline parser: Devanagari ↔ Roman, Hindi numbers (dhai hazaar = 2500), intent, fuzzy names.</p></div>
+    <div class="box"><h3>3 · Ask</h3><p>Asks only for what's missing: “Kitne rupaye?”, “Kaun se Sharma ji?”, “Udhaar ya jama?”</p></div>
+    <div class="box"><h3>4 · Confirm</h3><p>Spoken “Sahi hai?” before every save. “Nahi, 450” corrects the amount.</p></div>
+  </div>
+  <ul style="margin-top:24px">
+    <li style="font-size:21px"><b>Misheard numbers:</b> amounts over 10× the usual entry are flagged (catches 350 heard as 3,500).</li>
+    <li style="font-size:21px"><b>Noise:</b> live mic meter and “Thoda paas aakar boliye”. <b>Unclear speech:</b> shows what it heard and asks again. It never saves a guess.</li>
+    <li style="font-size:21px"><b>New names:</b> “Naya grahak jodein: Mohan ji?” · The original sentence is stored with every entry, and any entry can be edited.</li>
+  </ul>
+  <div class="n">6</div>
+</section>
+
+<section class="s">
+  <p class="k">What it depends on</p>
+  <h2>Dependencies and assumptions</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Technology</h3>
+      <ul>
+        <li>Smartphone with <b>Chrome</b> (Android) and a mic</li>
+        <li>Browser speech recognition, which <b>needs internet</b>. Typing works offline.</li>
+        <li>A Hindi text-to-speech voice on the device</li>
+        <li><b>WhatsApp</b> for receipts and reminders, <b>UPI</b> for payment links</li>
+        <li><b>No API keys, no paid AI:</b> the parser runs in the browser</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Assumptions to test</h3>
+      <ul>
+        <li>Shopkeepers will speak entries out loud in front of customers</li>
+        <li>Recognition is accurate enough in real shop noise (target ≥90%)</li>
+        <li>They trust a phone with debt records (data stays on the device by default)</li>
+        <li>Customers accept WhatsApp receipts and reminders</li>
+      </ul>
+    </div>
+  </div>
+  <div class="n">7</div>
+</section>
+
+<section class="s">
+  <p class="k">Launch plan</p>
+  <h2>From 20 shops to every gali</h2>
+  <div class="steps">
+    <div class="box"><h3>Weeks 1–4 · Pilot</h3><p>20 kirana shops in one city (Indore). Install in person, keep the notebook alongside, collect feedback weekly.</p></div>
+    <div class="box"><h3>Months 2–3 · Improve</h3><p>Tune names, numbers and accents using real sentences. Add Marathi and Bengali. Offline speech model.</p></div>
+    <div class="box"><h3>Months 4–6 · Spread</h3><p>Shopkeeper referrals, FMCG distributor salesmen who visit every shop, kirana associations, WhatsApp groups.</p></div>
+    <div class="box"><h3>Then · Sustain</h3><p>Free core ledger. Paid: cloud backup, automatic reminders, a loan-ready credit history report via lending partners.</p></div>
+  </div>
+  <div class="n">8</div>
+</section>
+
+<section class="s">
+  <p class="k">Impact and how we'll measure it</p>
+  <h2>Pilot success targets (20 shops, 4 weeks)</h2>
+  <div class="stat">
+    <div class="box"><div class="big">80%</div><p>of credit entries made by voice instead of the notebook</p></div>
+    <div class="box"><div class="big">90%</div><p>of voice entries saved correctly without editing</p></div>
+    <div class="box"><div class="big">&lt;5s</div><p>average time per entry</p></div>
+    <div class="box"><div class="big">−25%</div><p>overdue balances older than 30 days</p></div>
+    <div class="box"><div class="big">15/20</div><p>shops still using it daily in week 4</p></div>
+    <div class="box"><h3>Main risk</h3><p>A misheard name or amount destroys trust. Our answer is spoken confirmation, clarifying questions, large-amount warnings and an editable transcript.</p></div>
+  </div>
+  <div class="n">9</div>
+</section>
+
+<section class="s title">
+  <p class="k">Try it now</p>
+  <h1 style="font-size:64px">No typing. No notebook. Bas bolo.</h1>
+  <p>Code: github.com/somanth232313/bolke-khata</p>
+  <p>Run: <b>docker compose up --build</b> → localhost:8080 (Chrome). No keys needed.</p>
+  <p>43 automated parser tests · Hindi + Hinglish + Devanagari</p>
+  <div class="foot">Somnath Gautam · India Runs on Voice · Scaler × Wispr Flow</div>
+</section>
+</body></html>
