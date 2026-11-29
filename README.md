@@ -3,6 +3,8 @@
 **A voice-first udhaar (credit) ledger for Indian kirana shopkeepers.**
 *Bolo, aur hisaab ho gaya.* Just speak. Your ledger is done.
 
+🔗 **Live demo:** https://somanth232313.github.io/bolke-khata/ (open in Chrome, allow the mic)
+
 Built for **India Runs on Voice**, a Scaler × Wispr Flow hackathon · Theme: **Livelihoods and small business**
 
 ---
