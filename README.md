@@ -58,6 +58,13 @@ The text box at the bottom accepts dictation. Focus it and dictate with **Wispr 
 
 ## Run it (no API keys, no accounts)
 
+**Build requirements checklist**
+- ✅ Public repo, and `docker compose up` starts the app on **port 8080** (`ports: - "8080:8080"`). It shows the app's main screen, not a default page.
+- ✅ **No secret keys** and no `.env` needed. `.env.example` only documents the optional `PORT`.
+- ✅ Written from scratch during the hackathon (about 1,300 lines), with no starter template.
+- ✅ CI builds and runs the Docker image on every push.
+
+
 **Docker (one command):**
 ```bash
 docker compose up --build

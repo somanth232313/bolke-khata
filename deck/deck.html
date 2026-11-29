@@ -28,6 +28,9 @@ td:first-child { font-style: italic; color: #0b6e4f; width: 50%; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .steps .box { padding: 20px; } .steps .box h3 { font-size: 21px; }
 .tag { display: inline-block; background: #e8f4ef; color: #0b6e4f; border-radius: 999px; padding: 4px 14px; font-size: 17px; font-weight: 700; margin-right: 8px; }
+.dep th { text-align: left; font-size: 17px; color: #0b6e4f; padding: 8px 10px; border-bottom: 2px solid #0b6e4f; }
+.dep td { font-size: 15px; padding: 6px 10px; font-style: normal; color: #1d1b16; width: auto; line-height: 1.35; }
+.dep td:first-child { font-weight: 700; color: #1d1b16; font-style: normal; width: 24%; }
 </style></head><body>
 
 <section class="s title">
@@ -125,28 +128,17 @@ td:first-child { font-style: italic; color: #0b6e4f; width: 50%; }
 
 <section class="s">
   <p class="k">What it depends on</p>
-  <h2>Dependencies and assumptions</h2>
-  <div class="cols">
-    <div class="box">
-      <h3>Technology</h3>
-      <ul>
-        <li>Smartphone with <b>Chrome</b> (Android) and a mic</li>
-        <li>Browser speech recognition, which <b>needs internet</b>. Typing works offline.</li>
-        <li>A Hindi text-to-speech voice on the device</li>
-        <li><b>WhatsApp</b> for receipts and reminders, <b>UPI</b> for payment links</li>
-        <li><b>No API keys, no paid AI:</b> the parser runs in the browser, so it costs ₹0 per entry</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Assumptions to test</h3>
-      <ul>
-        <li>Shopkeepers will speak entries out loud in front of customers</li>
-        <li>Recognition is accurate enough in real shop noise (target ≥90%)</li>
-        <li>They trust a phone with debt records (data stays on the device by default)</li>
-        <li>Customers accept WhatsApp receipts and reminders</li>
-      </ul>
-    </div>
-  </div>
+  <h2 style="font-size:32px;margin-bottom:16px">Voice tools and services, and what happens if they get costly or stop working</h2>
+  <table class="dep">
+    <tr><th>Dependency</th><th>What we use it for</th><th>Cost today</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Browser speech recognition (Web Speech API in Chrome / Edge, hi-IN and en-IN)</td><td>Turning the shopkeeper's speech into text</td><td>Free, no API key</td><td>The text box still works, including Wispr Flow dictation. Next: switch to open-source on-device models (Whisper, AI4Bharat IndicConformer), which work offline with no per-use cost.</td></tr>
+    <tr><td>Wispr Flow</td><td>Hands-free dictation into the text box on desktop</td><td>Free / Pro plan</td><td>Optional. The built-in mic and typing keep working.</td></tr>
+    <tr><td>Our own Hindi / Hinglish parser</td><td>Understanding names, amounts and intent</td><td>₹0. Runs in the browser</td><td>No outside AI model, so there's no API bill and no outage risk. The same sentence always gives the same result.</td></tr>
+    <tr><td>Browser text-to-speech</td><td>Spoken confirmations (“Sahi hai?”)</td><td>Free</td><td>Falls back to an English voice if there's no Hindi voice. The on-screen card and Yes/No buttons always work.</td></tr>
+    <tr><td>WhatsApp (wa.me links) and UPI deep links</td><td>Receipts, reminders, payment links</td><td>Free, no Business API</td><td>The message is plain text, so it can be sent by SMS or copied. Paid WhatsApp Business API only for automatic bulk reminders, as a premium feature.</td></tr>
+    <tr><td>Hosting (GitHub Pages / Docker)</td><td>Serving the app</td><td>Free</td><td>A static app that runs on any host or offline as an installed app. Data stays on the phone.</td></tr>
+  </table>
+  <p style="font-size:16px;margin-top:10px;line-height:1.3"><b>Assumptions to test in the pilot:</b> shopkeepers will speak entries in front of customers · recognition reaches 90% accuracy in real shop noise · they trust a phone with debt records.</p>
   <div class="n">7</div>
 </section>
 
